@@ -1,0 +1,8 @@
+{
+  "name":"rifftuck",
+  "private":true,
+  "version":"1.1.0",
+  "packageManager":"pnpm@10.28.2",
+  "scripts":{"test":"node --test tests/*.test.mjs","zip":"node scripts/package.mjs"},
+  "devDependencies":{"playwright":"1.61.1","lucide-static":"0.562.0","@fontsource-variable/dm-sans":"5.2.8","simple-icons":"16.3.0"}
+}

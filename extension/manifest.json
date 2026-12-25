@@ -1,0 +1,65 @@
+{
+  "manifest_version": 3,
+  "name": "Rifftuck for Instagram",
+  "description": "Find songs from Instagram on Spotify. Bookmark them locally or add them to your playlists.",
+  "version": "1.1.0",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "storage",
+    "identity"
+  ],
+  "host_permissions": [
+    "https://accounts.spotify.com/*",
+    "https://api.spotify.com/*"
+  ],
+  "background": {
+    "service_worker": "worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Rifftuck"
+  },
+  "options_page": "settings.html",
+  "icons": {
+    "16": "assets/16.png",
+    "32": "assets/32.png",
+    "48": "assets/48.png",
+    "128": "assets/128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.instagram.com/*",
+        "https://instagram.com/*"
+      ],
+      "js": [
+        "icons.js",
+        "detect.js",
+        "panel.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://open.spotify.com/search/*"
+      ],
+      "js": [
+        "player.js"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "panel.css",
+        "assets/192.png",
+        "assets/sans.woff2"
+      ],
+      "matches": [
+        "https://www.instagram.com/*",
+        "https://instagram.com/*"
+      ]
+    }
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAiBTCkEW4GMjSdFssbiuF9OyRVfjYbQp/5kKuVCBl2WH/m096nFbeCh0oNZxf7bSh/cFOgyaDe+HxpmElgYEiNN/8S1Gqo9nkomgJ9Au+Qr3qrPe4tX+sKyqON7mlVuolXHC8MGpAWuXYOvqDifvDaqeOZa0T9YYZpkd9qGYtjqThOdMqzCm7Lhfl7x6i/oCwjkBq3z4av7lrpW1HRNJGStJKfc5RJukSPQWzS81nTGLwU4dm6awaqDcp6MUYT3szEt3IyC5TXJpIOCKGxmsZG+AkhXOpc99dUk1jmZU9Aq79XKDeEEKopUzHIdT1dFLhD+G6ZTHbgYXa3WBID9pzQQIDAQAB"
+}

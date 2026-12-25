@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Rifftuck settings</title>
+  <link rel="stylesheet" href="settings.css">
+  <script defer src="settings.js"></script>
+</head>
+<body>
+<main>
+  <header><img src="assets/192.png" width="58" height="58" alt=""><div><h1>Rifftuck</h1><p>Instagram music companion</p></div></header>
+  <section>
+    <h2>Spotify web player</h2>
+    <p>Rifftuck uses the Spotify account signed in to this Chrome profile. Play a song or choose Add to playlist in Spotify’s song menu.</p>
+    <details id="advanced"><summary>Optional playlist controls inside Rifftuck</summary>
+    <div id="setup">
+      <p>Only enable this if you want to manage playlists inside the popup. Spotify requires Premium for the app owner.</p>
+      <ol>
+        <li>Open the <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener noreferrer">Spotify developer dashboard</a> and create a personal app with Web API access.</li>
+        <li>Save this exact redirect URI in the app settings.
+          <div class="copy"><code id="redirect"></code><button id="copy">Copy</button></div>
+        </li>
+        <li>Paste your Client ID below. Keep your client secret private.</li>
+      </ol>
+      <form><label for="client">Spotify Client ID</label>
+        <input required id="client" maxlength="32" pattern="[a-fA-F0-9]{32}" placeholder="32 characters" spellcheck="false" autocomplete="off">
+        <button class="green" id="connect">Connect Spotify</button>
+      </form>
+    </div>
+    <div hidden id="connected"><p>Connected. Choose a song on Instagram and select Add to playlist.</p>
+      <button id="disconnect">Disconnect Spotify</button>
+    </div>
+    </details>
+    <div id="notice" role="status"></div>
+  </section>
+  <section class="position">
+    <div><h2>Popup position</h2><p>Choose a side on Instagram.</p></div>
+    <select id="side" aria-label="Popup position"><option value="right">Right</option><option value="left">Left</option></select>
+  </section>
+  <footer>Rifftuck reads visible music credits on Instagram. It never records audio. Bookmarks stay in this browser. Only songs you choose are sent to Spotify.</footer>
+</main>
+</body>
+</html>

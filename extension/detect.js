@@ -1,0 +1,56 @@
+// Only read visible credits. No account data, private API calls or recorded audio.
+const riffDetect = (() => {
+  const credits = 'a[href*="/reels/audio/"],a[href*="/reel/audio/"],a[href^="/audio/"],[data-audio-title]'
+  const original = /\b(?:original audio|audio original|original sound|originalton|originalmusik|originaltonspur|audio originale|audio asli|original ljud|son original|original audios?)\b|オリジナル音源|原声|原聲|오리지널 오디오|الصوت الأصلي|оригинальная аудиодорожка|মূল অডিও/iu
+
+  function parse(raw) {
+    const label = raw?.replace(/[\u200b-\u200f\ufeff]/gu,'').trim().replace(/^(?:music|audio)\s*:\s*/i,'')
+    if (!label || label.length > 260 || original.test(label) || /^(?:audio|music|sound|view audio)$/i.test(label)) return null
+    const parts = label.split(/\s*[·•⋅]\s*|\s+[–—-]\s+|\n+/u).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean)
+    if (!parts.length) return null
+    const artist = parts.length > 1 ? parts.shift() : ''
+    return {title:parts.join(' ').slice(0,150), artist:artist.slice(0,110)}
+  }
+
+  function score(node) {
+    const box = node.getBoundingClientRect()
+    const w = Math.min(innerWidth,box.right) - Math.max(0,box.left)
+    const h = Math.min(innerHeight,box.bottom) - Math.max(0,box.top)
+    if (w <= 0 || h <= 0 || !node.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})) return 0
+    const center = Math.abs((box.top + box.bottom)/2 - innerHeight/2)
+    return w*h / (1 + center/innerHeight)
+  }
+
+  function current() {
+    if (/^\/(?:direct|accounts|emails|explore\/search)(?:\/|$)/.test(location.pathname)) return null
+    const modal = [...document.querySelectorAll('[role="dialog"]')].reverse().find(node=>score(node) && node.querySelector("video,"+credits))
+    const root = modal || document.querySelector('main,[role="main"]') || document
+    const best = nodes => [...nodes].map(node=>({node,weight:score(node)})).filter(x=>x.weight).sort((a,b)=>b.weight-a.weight)[0]?.node
+    const video = best(root.querySelectorAll('video'))
+    let scope = video?.closest('article') || best(root.querySelectorAll('article'))
+    if (video && !video.closest('article')) {
+      scope = video.parentElement
+      while (scope && scope !== root && !scope.querySelector(credits)) {
+        const parent = scope.parentElement
+        if (!parent || parent.querySelectorAll('video').length > 1) break
+        scope = parent
+      }
+    }
+    const area = scope || root
+    const link = best(area.querySelectorAll(credits))
+    if (link) {
+      const explicit = link.getAttribute('data-audio-title')
+      if (explicit) return parse([link.getAttribute('data-audio-artist'),explicit].filter(Boolean).join(' · '))
+      const label = link.innerText?.trim() || link.textContent?.trim()
+      return parse(label || link.getAttribute('aria-label') || link.title)
+    }
+    // Some Reel layouts display a nonlink music row beside a note glyph.
+    const note = best(area.querySelectorAll('svg[aria-label="Music"],svg[aria-label="Audio"],svg[aria-label="Audio track"]'))
+    if (note) {
+      const row = note.closest('[role="button"],a') || note.parentElement?.parentElement
+      if (row?.innerText && row.innerText.length < 200) return parse(row.innerText)
+    }
+    return null
+  }
+  return {parse,current}
+})()
